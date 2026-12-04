@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create account | Stockwise Kitchen Inventory</title>
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="../css/base.css?v=2.19">
+  <link rel="stylesheet" href="../css/auth.css?v=2.19">
+  <script type="module" src="../js/auth.js?v=2.19"></script>
+</head>
+<body class="auth" data-page="register">
+  <div class="scene" aria-hidden="true">
+    <div class="scene-photo"></div>
+    <div class="scene-sun"></div>
+    <div class="scene-waves"></div>
+  </div>
+
+  <div class="auth-stage" data-fit>
+  <div class="noren" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+
+  <main class="auth-card">
+    <img class="auth-emblem" src="../assets/img/logo.svg" alt="Tobi Tori Japanese Cuisine, since 2020">
+    <h1>Create account</h1>
+
+    <form class="auth-form" id="register-form" novalidate>
+      <p class="form-alert" data-form-alert hidden></p>
+        <div class="field">
+          <label for="full_name">Full name</label>
+          <input class="input" id="full_name" name="full_name" type="text" autocomplete="name" required>
+          <p class="field-error"></p>
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input class="input" id="email" name="email" type="email" autocomplete="email" required>
+          <p class="field-error"></p>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="password-wrap">
+            <input class="input" id="password" name="password" type="password" autocomplete="new-password" required>
+          </div>
+          <p class="field-error"></p>
+        </div>
+        <div class="field">
+          <label for="confirm_password">Confirm password</label>
+          <input class="input" id="confirm_password" name="confirm_password" type="password" autocomplete="new-password" required>
+          <p class="field-error"></p>
+        </div>
+      <button class="btn btn-primary btn-block" type="submit">Create account</button>
+      <p class="auth-switch">Already have an account? <a href="login.html">Log in</a></p>
+    </form>
+    <p class="auth-footer">&copy; <span data-year>2026</span> Tobi Tori Japanese Cuisine, General Trias Branch. All rights reserved.</p>
+  </main>
+  </div>
+</body>
+</html>
