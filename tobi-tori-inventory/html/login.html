@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in | Stockwise Kitchen Inventory</title>
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="../css/base.css?v=2.19">
+  <link rel="stylesheet" href="../css/auth.css?v=2.19">
+  <script type="module" src="../js/auth.js?v=2.19"></script>
+</head>
+<body class="auth" data-page="login">
+  <div class="scene" aria-hidden="true">
+    <div class="scene-photo"></div>
+    <div class="scene-sun"></div>
+    <div class="scene-waves"></div>
+  </div>
+
+  <div class="auth-stage" data-fit>
+  <div class="noren" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+
+  <main class="auth-card">
+    <img class="auth-emblem" src="../assets/img/logo.svg" alt="Tobi Tori Japanese Cuisine, since 2020">
+    <h1>Log in</h1>
+
+    <form class="auth-form" id="login-form" novalidate>
+      <p class="form-alert" data-form-alert hidden></p>
+        <div class="field">
+          <label for="login">Email or username</label>
+          <input class="input" id="login" name="login" type="text" autocomplete="username" required autocapitalize="off" spellcheck="false">
+          <p class="field-error"></p>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="password-wrap">
+            <input class="input" id="password" name="password" type="password" autocomplete="current-password" required>
+          </div>
+          <p class="field-error"></p>
+        </div>
+      <div class="auth-row"><a href="forgot-password.html">Forgot password?</a></div>
+      <button class="btn btn-primary btn-block" type="submit">Log in</button>
+      <p class="auth-switch" data-signup-link>New to the team? <a href="register.html">Create an account</a></p>
+    </form>
+    <p class="auth-footer">&copy; <span data-year>2026</span> Tobi Tori Japanese Cuisine, General Trias Branch. All rights reserved.</p>
+  </main>
+  </div>
+</body>
+</html>

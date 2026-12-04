@@ -1,0 +1,201 @@
+/* =====================================================================
+   Sign-in pages: log in, create account, forgot password
+   The scene: a noren curtain at the entrance, a red sun and
+   seigaiha waves behind a black lacquer card.
+   ===================================================================== */
+
+body.auth {
+  /* To show your own food photo behind the scene, save it as
+     assets/img/login-bg.jpg and change "none" to:
+     url("../assets/img/login-bg.jpg")                                  */
+  --auth-photo: none;
+
+  position: relative;
+  min-height: 100dvh;
+  display: flex; flex-direction: column; align-items: center;
+  padding: 0 1rem;
+  background: var(--sumi);
+  color: var(--on-dark);
+  overflow-x: hidden;
+}
+/* No scrollbars on these pages: the page is sized (and if needed scaled) to fit the window. */
+html:has(body.auth) { scrollbar-width: none; }
+html:has(body.auth)::-webkit-scrollbar, body.auth::-webkit-scrollbar { display: none; }
+body.auth { scrollbar-width: none; }
+
+/* the curtain and the card together; js/auth.js shrinks this block when the window is short */
+.auth-stage {
+  position: relative; z-index: 1;
+  display: flex; flex-direction: column; align-items: center;
+  width: 100%; padding-bottom: clamp(.75rem, 2.5vh, 1.75rem);
+}
+
+/* ---------------------------------------------------------------- scene */
+.scene { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.scene-photo {
+  position: absolute; inset: -20px;
+  background: var(--auth-photo) center / cover no-repeat;
+  filter: blur(6px) saturate(1.1);
+  opacity: .55;
+}
+.scene-sun {
+  position: absolute; right: -6vw; top: 9vh;
+  width: min(52vw, 640px); aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle at 38% 36%, #cf3a40 0%, #b8282f 48%, #96191f 100%);
+  box-shadow: 0 0 120px 10px rgba(184, 40, 47, .25);
+}
+.scene-waves {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 38vh;
+  background: url("../assets/img/seigaiha-dark.svg") 0 0 / 88px 44px repeat;
+  -webkit-mask-image: linear-gradient(to top, #000 35%, transparent);
+          mask-image: linear-gradient(to top, #000 35%, transparent);
+}
+/* ---------------------------------------------------------------- noren curtain */
+.noren {
+  position: relative; z-index: 2;
+  display: flex; justify-content: center; gap: 5px;
+  padding-top: 16px; margin-bottom: clamp(2.9rem, 7vh, 4rem);
+}
+.noren::before {               /* the wooden rod */
+  content: ""; position: absolute; top: 8px; left: -22px; right: -22px; height: 10px;
+  border-radius: 5px;
+  background: linear-gradient(#7a5536, #452e1c);
+  box-shadow: 0 3px 8px rgba(0,0,0,.45);
+}
+.noren span {
+  --i: 0;
+  display: grid; place-items: end center;
+  width: 70px; height: clamp(62px, 9vh, 84px); padding-bottom: clamp(12px, 2vh, 18px);
+  background:
+    repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.06) 0 1px, transparent 1px 4px),
+    linear-gradient(180deg, #2c4d78, #213c60);
+  border-bottom: 3px solid #18304f;
+  transform-origin: 50% 0;
+  animation: sway 2.8s var(--ease) both;
+  animation-delay: calc(var(--i) * 110ms);
+  box-shadow: 0 10px 18px -10px rgba(0,0,0,.6);
+}
+.noren span:nth-child(2) { --i: 1; }
+.noren span:nth-child(3) { --i: 2; }
+.noren span:nth-child(4) { --i: 3; }
+.noren span::after {           /* small white crest near the hem */
+  content: ""; width: 10px; height: 10px; border-radius: 50%;
+  border: 2px solid rgba(243, 236, 224, .55);
+}
+@keyframes sway {
+  0%   { transform: rotate(0deg); }
+  18%  { transform: rotate(3.2deg); }
+  42%  { transform: rotate(-2.2deg); }
+  66%  { transform: rotate(1deg); }
+  100% { transform: rotate(0deg); }
+}
+
+/* ---------------------------------------------------------------- card */
+.auth-card {
+  position: relative; z-index: 1;
+  width: min(440px, 100%);
+  margin-top: 56px;
+  padding: clamp(3.2rem, 7.5vh, 4rem) 2.4rem clamp(1.1rem, 2.6vh, 1.6rem);
+  background: rgba(24, 20, 17, .92);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border: 1px solid rgba(184, 149, 90, .38);
+  border-radius: var(--radius-m);
+  box-shadow:
+    inset 0 0 0 6px rgba(24, 20, 17, .92),
+    inset 0 0 0 7px rgba(184, 149, 90, .18),
+    0 40px 90px -30px rgba(0, 0, 0, .8);
+}
+.noren + .auth-card { margin-top: 0; }
+
+.auth-emblem {
+  position: absolute; left: 50%; top: 0;
+  width: clamp(84px, 11.5vh, 104px); height: clamp(84px, 11.5vh, 104px); transform: translate(-50%, -54%);
+  border-radius: 50%; padding: 6px;
+  background: var(--sumi);
+  box-shadow: 0 10px 30px -8px rgba(0,0,0,.7);
+}
+.auth-card h1 { font-size: clamp(1.75rem, 4.4vh, 2.25rem); text-align: center; color: #fff; }
+.auth-sub { margin-top: .35rem; text-align: center; color: var(--on-dark-2); font-size: var(--step--1); }
+
+.auth-form { display: grid; gap: clamp(.85rem, 2.2vh, 1.25rem); margin-top: clamp(1rem, 2.6vh, 1.6rem); }
+.auth .field { gap: .2rem; }
+
+.auth .field label { color: var(--on-dark); font-size: var(--step-0); }
+.auth .input {
+  min-height: 2.5rem; padding: .4rem 0 .45rem;
+  background: transparent; border: 0; border-bottom: 2px solid #8a2a2c; border-radius: 0;
+  color: #fff; font-size: var(--step-1);
+}
+.auth .input:hover { border-bottom-color: #c0393f; }
+.auth .input:focus { background: transparent; border-bottom-color: #e2474d; box-shadow: 0 2px 0 0 #e2474d; }
+.auth .input::placeholder { color: #8b8073; }
+.auth .field-hint { color: var(--on-dark-2); }
+.auth .field-error { color: #ff8a80; }
+.auth .field.has-error .input { background: transparent; border-bottom-color: #ff6b62; }
+.auth .input:-webkit-autofill,
+.auth .input:-webkit-autofill:hover,
+.auth .input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #fff;
+  caret-color: #fff;
+  -webkit-box-shadow: 0 0 0 1000px #181411 inset;
+          box-shadow: 0 0 0 1000px #181411 inset;
+  transition: background-color 99999s ease-in-out 0s;   /* never let the browser's fill colour show */
+}
+.auth .input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #181411 inset, 0 2px 0 0 #e2474d;
+          box-shadow: 0 0 0 1000px #181411 inset, 0 2px 0 0 #e2474d;
+}
+/* the same for browsers that only know the standard :autofill (Firefox) */
+.auth .input:autofill {
+  filter: none; -webkit-text-fill-color: #fff; caret-color: #fff;
+  box-shadow: 0 0 0 1000px #181411 inset;
+}
+.auth .input:autofill:focus { box-shadow: 0 0 0 1000px #181411 inset, 0 2px 0 0 #e2474d; }
+
+.auth .password-wrap .input { padding-right: 3rem; }
+.auth .reveal { right: .1rem; color: var(--on-dark-2); }
+.auth .reveal:hover, .auth .reveal[aria-pressed="true"] { color: #fff; background: transparent; }
+.auth .reveal:focus-visible { box-shadow: 0 0 0 2px #e2474d; }
+
+/* tooltips on the dark sign-in pages: the card's lacquer and gold edge */
+.auth .tip { background: #2a231d; color: #f3ece0; border: 1px solid rgba(184, 149, 90, .45); }
+.auth .tip[data-side="top"]::after { border-right: 1px solid rgba(184, 149, 90, .45); border-bottom: 1px solid rgba(184, 149, 90, .45); }
+.auth .tip[data-side="bottom"]::after { border-left: 1px solid rgba(184, 149, 90, .45); border-top: 1px solid rgba(184, 149, 90, .45); }
+
+.auth-row { display: flex; justify-content: space-between; align-items: center; margin-top: -.4rem; }
+.auth a { color: #f0686d; font-weight: 500; }
+.auth a:hover { color: #ff9a9d; }
+
+.auth .btn-primary { min-height: clamp(2.75rem, 6vh, 3.1rem); font-size: var(--step-1); background: #d6363d; }
+.auth .btn-primary:hover:not(:disabled) { background: #b8282f; }
+
+.auth-switch { text-align: center; color: var(--on-dark-2); font-size: var(--step--1); margin-top: .2rem; }
+
+.auth .form-alert { background: rgba(214, 54, 61, .14); color: #ffb3ae; border-color: #d6363d; }
+.auth .form-alert.ok { background: rgba(77, 160, 115, .16); color: #bfe6cc; border-color: #4da073; }
+.auth .form-alert.info { background: rgba(120, 156, 214, .14); color: #cbd9f2; border-color: #789cd6; }
+.dev-code {
+  display: block; margin-top: .4rem; font-family: var(--font-display); font-size: 1.9rem;
+  letter-spacing: .35em; color: #fff;
+}
+
+.code-input { letter-spacing: .5em; font-family: var(--font-display); font-size: 1.5rem !important; }
+
+
+.auth-footer {
+  margin-top: clamp(.9rem, 2.4vh, 1.4rem); padding-top: clamp(.7rem, 1.8vh, 1rem); border-top: 1px solid rgba(184, 149, 90, .22);
+  text-align: center; color: var(--on-dark-2); font-size: .74rem; line-height: 1.5;
+}
+
+.no-server {
+  position: relative; z-index: 3; max-width: 520px; margin: 2rem auto 0;
+}
+
+@media (max-width: 560px) {
+  .noren span { width: 58px; height: 58px; padding-bottom: 12px; }
+  .noren { margin-bottom: 2.9rem; }
+  .auth-card { padding-left: 1.35rem; padding-right: 1.35rem; }
+  .scene-sun { width: 80vw; right: -30vw; top: 4vh; }
+}
+

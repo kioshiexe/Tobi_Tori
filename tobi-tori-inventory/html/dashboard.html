@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kitchen inventory | Stockwise</title>
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="../css/base.css?v=2.19">
+  <link rel="stylesheet" href="../css/app.css?v=2.19">
+  <script type="module" src="../js/app.js?v=2.19"></script>
+</head>
+<body class="app" data-page="dashboard">
+  <a class="skip" href="#content">Skip to content</a>
+
+  <!-- ============================================================ sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#overview">
+      <img src="../assets/img/logo.svg" alt="">
+      <span><strong>STOCKWISE</strong><small>Kitchen inventory</small></span>
+    </a>
+
+    <nav class="nav" aria-label="Main">
+      <p class="nav-heading" id="nav-stock">Stock</p>
+      <a href="#overview" data-nav="overview" data-group="Stock"><span class="nav-icon" data-icon="overview" aria-hidden="true"></span><span class="nav-label">Overview</span></a>
+      <a href="#ingredients" data-nav="ingredients" data-group="Stock"><span class="nav-icon" data-icon="bowl" aria-hidden="true"></span><span class="nav-label">Ingredient tracking</span><span class="nav-badge" data-badge="ingredients" hidden></span></a>
+      <a href="#inuse" data-nav="inuse" data-group="Stock"><span class="nav-icon" data-icon="jar" aria-hidden="true"></span><span class="nav-label">In-use stock</span></a>
+      <a href="#expiry" data-nav="expiry" data-group="Stock"><span class="nav-icon" data-icon="calendar" aria-hidden="true"></span><span class="nav-label">Expiration tracking</span><span class="nav-badge" data-badge="expiry" hidden></span></a>
+      <p class="nav-heading">Orders &amp; records</p>
+      <a href="#supplier" data-nav="supplier" data-group="Orders &amp; records"><span class="nav-icon" data-icon="mail" aria-hidden="true"></span><span class="nav-label">Notify supplier</span></a>
+      <a href="#reports" data-nav="reports" data-group="Orders &amp; records"><span class="nav-icon" data-icon="chart" aria-hidden="true"></span><span class="nav-label">Reports &amp; records</span></a>
+      <p class="nav-heading" data-admin-only hidden>Admin</p>
+      <a href="#team" data-nav="team" data-group="Admin" data-admin-only hidden><span class="nav-icon" data-icon="users" aria-hidden="true"></span><span class="nav-label">Team</span><span class="nav-badge" data-badge="team" hidden></span></a>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="status-wrap" data-kitchen-wrap>
+        <a class="kitchen-status" href="#overview" data-kitchen-status>
+          <span class="status-dot" aria-hidden="true"></span>
+          <span><strong>Kitchen status</strong><small data-kitchen-text>Checking stock…</small></span>
+        </a>
+      </div>
+    </div>
+  </aside>
+  <div class="scrim" data-close-nav></div>
+
+  <!-- ============================================================ main -->
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" type="button" data-open-nav aria-label="Open menu" aria-controls="sidebar"></button>
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <span data-crumb-group>Stock</span><span class="sep" aria-hidden="true">/</span><strong data-crumb>Overview</strong>
+      </nav>
+      <div class="topbar-right">
+        <div class="topbar-date"><span data-today-en></span></div>
+        <button class="btn btn-primary topbar-stock" type="button" data-global-stock data-tip="Record stock used, received, thrown out or opened"><span data-icon="plus" aria-hidden="true"></span><span class="label">Log stock</span></button>
+        <div class="user">
+          <button class="avatar is-staff" type="button" data-user-btn aria-haspopup="menu" aria-expanded="false" aria-label="Account menu"></button>
+          <div class="user-menu" data-user-menu role="menu" hidden>
+            <div class="user-meta"><strong data-user-name></strong><span data-user-role></span></div>
+            <button type="button" role="menuitem" data-action="change-password">Change password</button>
+            <button type="button" role="menuitem" data-action="logout">Log out</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="content" tabindex="-1">
+      <section class="panel" data-panel="overview" aria-labelledby="h-overview" hidden></section>
+      <section class="panel" data-panel="ingredients" aria-labelledby="h-ingredients" hidden></section>
+      <section class="panel" data-panel="inuse" aria-labelledby="h-inuse" hidden></section>
+      <section class="panel" data-panel="expiry" aria-labelledby="h-expiry" hidden></section>
+      <section class="panel" data-panel="reports" aria-labelledby="h-reports" hidden></section>
+      <section class="panel" data-panel="supplier" aria-labelledby="h-supplier" hidden></section>
+      <section class="panel" data-panel="team" aria-labelledby="h-team" hidden></section>
+    </main>
+
+    <footer class="app-footer">
+      <span>&copy; <span data-year>2026</span> <strong>Tobi Tori Japanese Cuisine</strong>, General Trias Branch. All rights reserved.</span>
+    </footer>
+  </div>
+
+  <!-- ============================================================ dialogs -->
+
+  <!-- Add ingredient / add a stack / edit ingredient -->
+  <dialog class="modal wide" id="dlg-ingredient" aria-labelledby="dlg-ingredient-title">
+    <form method="dialog" novalidate>
+      <div class="modal-head">
+        <span class="modal-seal" aria-hidden="true" data-seal="bowl"></span>
+        <div>
+          <h2 id="dlg-ingredient-title" data-title>Add ingredient</h2>
+          <p data-subtitle>Fields marked with a red dot are required.</p>
+        </div>
+        <button class="modal-close" type="button" data-close aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p class="form-alert" data-form-alert hidden></p>
+        <div class="form-grid cols-3">
+          <div class="field span-3">
+            <label for="ing-name">Ingredient name<span class="req">•</span></label>
+            <div class="suggest-wrap">
+              <input class="input" id="ing-name" name="name" maxlength="100" autocomplete="off" required
+                     role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ing-suggest"
+                     placeholder="e.g. Salmon fillet (sashimi grade)">
+              <div class="suggest" id="ing-suggest" role="listbox" aria-label="Existing ingredients" hidden></div>
+            </div>
+            <p class="field-hint" data-name-hint>The name staff will see and search for. If the name already exists, what you enter is added to it as another stack.</p>
+            <p class="field-error"></p>
+          </div>
+          <p class="form-alert info span-3" data-stack-notice hidden></p>
+
+          <div class="field" data-catalog>
+            <label for="ing-category">Category<span class="req">•</span></label>
+            <select class="select" id="ing-category" name="category_id" required></select>
+            <p class="field-hint">The group it belongs to. Used to filter the lists and in reports.</p>
+            <p class="field-error"></p>
+          </div>
+          <div class="field" data-catalog>
+            <label for="ing-unit">Unit<span class="req">•</span></label>
+            <select class="select" id="ing-unit" name="unit" required>
+              <option value="" disabled selected hidden>Choose a unit</option>
+              <optgroup label="Weight"><option value="kg">kg (kilogram)</option><option value="g">g (gram)</option></optgroup>
+              <optgroup label="Volume"><option value="L">L (liter)</option><option value="mL">mL (milliliter)</option></optgroup>
+              <optgroup label="Count"><option value="pc">pc (piece)</option><option value="pack">pack</option><option value="bottle">bottle</option><option value="can">can</option><option value="jar">jar</option><option value="tube">tube</option><option value="tray">tray</option><option value="block">block</option><option value="head">head</option><option value="bunch">bunch</option><option value="box">box</option><option value="bag">bag</option><option value="sack">sack</option><option value="dozen">dozen</option></optgroup>
+            </select>
+            <p class="field-hint">How it is counted, e.g. kg for meat, L for sauces, pc or pack for items you count.</p>
+            <p class="field-error"></p>
+          </div>
+          <div class="field" data-catalog>
+            <label for="ing-default-storage">Usual storage place<span class="req">•</span></label>
+            <select class="select" id="ing-default-storage" name="default_storage"></select>
+            <p class="field-hint">Where it is normally kept. New stock goes here unless you pick another place.</p>
+            <p class="field-error"></p>
+          </div>
+
+          <div class="field" data-stock-field>
+            <label for="ing-qty" data-qty-label>Starting amount</label>
+            <div class="with-unit">
+              <input class="input" id="ing-qty" name="quantity" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0">
+              <span class="unit" data-unit></span>
+            </div>
+            <p class="field-hint" data-qty-hint>How much you have right now. Leave empty if none yet.</p>
+            <p class="field-error"></p>
+          </div>
+          <div class="field" data-catalog>
+            <label for="ing-reorder">Reorder point</label>
+            <div class="with-unit">
+              <input class="input" id="ing-reorder" name="reorder_point" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0">
+              <span class="unit" data-unit></span>
+            </div>
+            <p class="field-hint">When stock drops to this amount or lower, it is marked Low and shows on the reorder list. Empty means 0.</p>
+            <p class="field-error"></p>
+          </div>
+          <div class="field" data-catalog>
+            <label for="ing-target">Target stock</label>
+            <div class="with-unit">
+              <input class="input" id="ing-target" name="target_stock" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0">
+              <span class="unit" data-unit></span>
+            </div>
+            <p class="field-hint">The amount you want on hand after restocking. More than this is marked Overstock. Empty means no limit.</p>
+            <p class="field-error"></p>
+          </div>
+
+          <div class="field" data-stock-field data-stack-only hidden>
+            <label for="ing-storage">Storage place<span class="req">•</span></label>
+            <select class="select" id="ing-storage" name="storage_location"></select>
+            <p class="field-hint">Where this new stack is put away.</p>
+            <p class="field-error"></p>
+          </div>
+          <div class="field" data-stock-field>
+            <label for="ing-expiry">Expiry date</label>
+            <input class="input" id="ing-expiry" name="expiry_date" type="date">
+            <p class="field-hint">The use-by date on the pack. Each date is kept as its own stack. Leave empty if it does not expire.</p>
+            <p class="field-error"></p>
+          </div>
+          <div class="field span-2">
+            <label for="ing-notes">Notes</label>
+            <input class="input" id="ing-notes" name="notes" maxlength="255" placeholder="Supplier, prep notes…">
+            <p class="field-hint">Optional. Anything staff should know, like the supplier or how to prep it.</p>
+            <p class="field-error"></p>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-text danger left" type="button" data-remove-ing hidden>Remove ingredient</button>
+        <button class="btn btn-outline" type="button" data-close>Cancel</button>
+        <button class="btn btn-primary" type="submit" data-submit>Save ingredient</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Log stock: used, restocked, wasted, opened -->
+  <dialog class="modal" id="dlg-stock" aria-labelledby="dlg-stock-title">
+    <form method="dialog" novalidate>
+      <div class="modal-head">
+        <span class="modal-seal" aria-hidden="true" data-seal="list"></span>
+        <div>
+          <h2 id="dlg-stock-title">Log stock</h2>
+          <p>Record what was used, received, thrown out or opened.</p>
+        </div>
+        <button class="modal-close" type="button" data-close aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p class="form-alert" data-form-alert hidden></p>
+        <div class="field" data-pick-ingredient>
+          <label for="stock-ingredient">Ingredient<span class="req">•</span></label>
+          <select class="select" id="stock-ingredient" name="ingredient_id" required></select>
+          <p class="field-hint">The item you are recording.</p>
+          <p class="field-error"></p>
+        </div>
+        <div class="stock-target" data-stock-target hidden></div>
+        <fieldset class="field" style="border:0;padding:0;margin:0">
+          <legend class="label" style="margin-bottom:.35rem">What happened?</legend>
+          <div class="segmented" role="radiogroup">
+            <input type="radio" name="type" id="t-usage" value="usage" checked><label for="t-usage" data-seg-icon="minus">Used</label>
+            <input type="radio" name="type" id="t-restock" value="restock"><label for="t-restock" data-seg-icon="plus">Restocked</label>
+            <input type="radio" name="type" id="t-waste" value="waste"><label for="t-waste" data-seg-icon="trash">Wasted</label>
+            <input type="radio" name="type" id="t-opened" value="opened"><label for="t-opened" data-seg-icon="jar">Opened</label>
+          </div>
+          <p class="field-hint" data-type-hint></p>
+        </fieldset>
+        <div class="form-grid">
+          <div class="field span-2" data-source-field>
+            <label for="stock-source" data-source-label>Take from</label>
+            <select class="select" id="stock-source" name="source"></select>
+            <p class="field-hint" data-source-hint></p>
+            <p class="field-error"></p>
+          </div>
+          <div class="field span-2">
+            <label for="stock-qty" data-qty-label>Amount used<span class="req">•</span></label>
+            <div class="amount" data-amount>
+              <div class="amount-row">
+                <input type="range" class="range" data-range min="0" max="1" step="0.1" value="0" aria-label="Amount slider" tabindex="-1">
+                <div class="amount-box">
+                  <input class="input" id="stock-qty" name="quantity" type="number" min="0" step="0.01" inputmode="decimal" required>
+                  <span class="unit" data-unit></span>
+                </div>
+              </div>
+              <div class="amount-scale"><span>0</span><span class="amount-quick" data-quick></span><span data-max-label></span></div>
+            </div>
+            <p class="field-hint" data-amount-hint></p>
+            <p class="field-error"></p>
+          </div>
+          <div class="field" data-storage-field hidden>
+            <label for="stock-storage" data-storage-label>Put in</label>
+            <select class="select" id="stock-storage" name="storage_location"></select>
+            <p class="field-hint" data-storage-hint></p>
+            <p class="field-error"></p>
+          </div>
+          <div class="field" data-restock-only hidden>
+            <label for="stock-expiry">Expiry date</label>
+            <input class="input" id="stock-expiry" name="expiry_date" type="date">
+            <p class="field-hint">The use-by date on the pack. Same date and place joins that stack; a new date makes a new stack. Leave empty if it does not expire.</p>
+            <p class="field-error"></p>
+          </div>
+          <div class="field" data-opened-only hidden>
+            <label for="stock-good">Good until</label>
+            <input class="input" id="stock-good" name="good_until" type="date">
+            <p class="field-hint">Use it by this date now that it is open. Leave empty to keep the stack's expiry date.</p>
+            <p class="field-error"></p>
+          </div>
+          <div class="field span-2">
+            <label for="stock-note">Note</label>
+            <input class="input" id="stock-note" name="note" maxlength="200" placeholder="e.g. Dinner service, supplier delivery">
+            <p class="field-hint">Optional. Shows in Reports &amp; records, e.g. which service it was for or why it was thrown out.</p>
+            <p class="field-error"></p>
+          </div>
+        </div>
+        <p class="preview" data-preview hidden></p>
+        <div data-moves hidden>
+          <p class="moves-title">Recent entries</p>
+          <ul class="moves"></ul>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline" type="button" data-close>Cancel</button>
+        <button class="btn btn-primary" type="submit" data-submit>Save entry</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Edit a stack -->
+  <dialog class="modal" id="dlg-lot" aria-labelledby="dlg-lot-title">
+    <form method="dialog" novalidate>
+      <div class="modal-head">
+        <span class="modal-seal" aria-hidden="true" data-seal="box"></span>
+        <div>
+          <h2 id="dlg-lot-title" data-title>Edit stack</h2>
+          <p data-subtitle></p>
+        </div>
+        <button class="modal-close" type="button" data-close aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p class="form-alert" data-form-alert hidden></p>
+        <div class="form-grid">
+          <div class="field span-2">
+            <label for="lot-qty">Quantity in this stack<span class="req">•</span></label>
+            <div class="amount" data-amount>
+              <div class="amount-row">
+                <input type="range" class="range" data-range min="0" max="1" step="0.1" value="0" aria-label="Quantity slider" tabindex="-1">
+                <div class="amount-box">
+                  <input class="input" id="lot-qty" name="quantity" type="number" min="0" step="0.01" inputmode="decimal" required>
+                  <span class="unit" data-unit></span>
+                </div>
+              </div>
+              <div class="amount-scale"><span>0</span><span class="amount-quick" data-quick></span><span data-max-label></span></div>
+            </div>
+            <p class="field-hint">Change this only to fix the count after checking the shelf. The difference is saved as a count correction.</p>
+            <p class="field-error"></p>
+          </div>
+          <div class="field">
+            <label for="lot-storage">Storage place<span class="req">•</span></label>
+            <select class="select" id="lot-storage" name="storage_location"></select>
+            <p class="field-hint">Where this stack is kept. Change it if you moved it.</p>
+            <p class="field-error"></p>
+          </div>
+          <div class="field">
+            <label for="lot-expiry">Expiry date</label>
+            <input class="input" id="lot-expiry" name="expiry_date" type="date">
+            <p class="field-hint">The use-by date of this stack. Leave empty if it does not expire.</p>
+            <p class="field-error"></p>
+          </div>
+          <div class="field">
+            <label for="lot-notes">Notes</label>
+            <input class="input" id="lot-notes" name="notes" maxlength="255">
+            <p class="field-hint">Optional, e.g. the delivery or batch it came from.</p>
+            <p class="field-error"></p>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-text danger left" type="button" data-discard>Discard stack</button>
+        <button class="btn btn-outline" type="button" data-close>Cancel</button>
+        <button class="btn btn-primary" type="submit" data-submit>Save stack</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Update an opened item -->
+  <dialog class="modal" id="dlg-inuse" aria-labelledby="dlg-inuse-title">
+    <form method="dialog" novalidate>
+      <div class="modal-head">
+        <span class="modal-seal" aria-hidden="true" data-seal="jar"></span>
+        <div>
+          <h2 id="dlg-inuse-title" data-title>Update opened item</h2>
+          <p data-subtitle></p>
+        </div>
+        <button class="modal-close" type="button" data-close aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p class="form-alert" data-form-alert hidden></p>
+        <div class="form-grid">
+          <div class="field span-2">
+            <label for="iu-left">Amount left<span class="req">•</span></label>
+            <div class="amount" data-amount>
+              <div class="amount-row">
+                <input type="range" class="range" data-range min="0" max="1" step="0.1" value="0" aria-label="Amount left slider" tabindex="-1">
+                <div class="amount-box">
+                  <input class="input" id="iu-left" name="quantity_left" type="number" min="0" step="0.01" inputmode="decimal" required>
+                  <span class="unit" data-unit></span>
+                </div>
+              </div>
+              <div class="amount-scale"><span>0</span><span class="amount-quick" data-quick></span><span data-max-label></span></div>
+            </div>
+            <p class="field-hint" data-left-hint></p>
+            <p class="field-error"></p>
+          </div>
+          <div class="field">
+            <label for="iu-storage">Kept in<span class="req">•</span></label>
+            <select class="select" id="iu-storage" name="storage_location"></select>
+            <p class="field-hint">Where the opened item is kept right now.</p>
+            <p class="field-error"></p>
+          </div>
+          <div class="field">
+            <label for="iu-good">Good until</label>
+            <input class="input" id="iu-good" name="good_until" type="date">
+            <p class="field-hint">Use it by this date. It shows on the expiry calendar.</p>
+            <p class="field-error"></p>
+          </div>
+          <div class="field">
+            <label for="iu-notes">Notes</label>
+            <input class="input" id="iu-notes" name="notes" maxlength="255">
+            <p class="field-hint">Optional, e.g. "covered, top shelf".</p>
+            <p class="field-error"></p>
+          </div>
+        </div>
+        <p class="preview" data-preview hidden></p>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-text left" type="button" data-return>Return to storage</button>
+        <button class="btn btn-outline" type="button" data-close>Cancel</button>
+        <button class="btn btn-primary" type="submit" data-submit>Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Edit a history record (admins) -->
+  <dialog class="modal" id="dlg-record" aria-labelledby="dlg-record-title">
+    <form method="dialog" novalidate>
+      <div class="modal-head">
+        <span class="modal-seal" aria-hidden="true" data-seal="edit"></span>
+        <div>
+          <h2 id="dlg-record-title" data-title>Edit record</h2>
+          <p data-subtitle></p>
+        </div>
+        <button class="modal-close" type="button" data-close aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p class="form-alert" data-form-alert hidden></p>
+        <p class="form-alert info" data-record-info hidden></p>
+        <div class="form-grid">
+          <div class="field" data-amount-field>
+            <label for="rec-amount" data-amount-label>Amount</label>
+            <div class="with-unit">
+              <input class="input" id="rec-amount" name="amount" type="number" step="0.01" inputmode="decimal">
+              <span class="unit" data-unit></span>
+            </div>
+            <p class="field-hint" data-amount-hint></p>
+            <p class="field-error"></p>
+          </div>
+          <div class="field">
+            <label for="rec-when">Date &amp; time<span class="req">•</span></label>
+            <input class="input" id="rec-when" name="created_at" type="datetime-local" required>
+            <p class="field-hint">When it happened. Change it if the entry was logged late.</p>
+            <p class="field-error"></p>
+          </div>
+          <div class="field span-2">
+            <label for="rec-note">Note</label>
+            <input class="input" id="rec-note" name="note" maxlength="255">
+            <p class="field-hint">Optional. Shown in the usage history.</p>
+            <p class="field-error"></p>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-text danger left" type="button" data-delete>Delete record</button>
+        <button class="btn btn-outline" type="button" data-close>Cancel</button>
+        <button class="btn btn-primary" type="submit" data-submit>Save record</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- One day of stock activity (Reports chart) -->
+  <dialog class="modal wide" id="dlg-activity" aria-labelledby="dlg-activity-title">
+    <div class="modal-head">
+      <span class="modal-seal" aria-hidden="true" data-seal="chart"></span>
+      <div>
+        <h2 id="dlg-activity-title" data-activity-title>Stock activity</h2>
+        <p data-activity-sub></p>
+      </div>
+      <button class="modal-close" type="button" data-close aria-label="Close"></button>
+    </div>
+    <div class="modal-body" data-activity-body></div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" type="button" data-close>Close</button>
+    </div>
+  </dialog>
+
+  <!-- Calendar day detail -->
+  <dialog class="modal wide" id="dlg-day" aria-labelledby="dlg-day-title">
+    <div class="modal-head">
+      <span class="modal-seal" aria-hidden="true" data-seal="calendar"></span>
+      <div>
+        <h2 id="dlg-day-title" data-day-title></h2>
+        <p data-day-sub></p>
+      </div>
+      <button class="modal-close" type="button" data-close aria-label="Close"></button>
+    </div>
+    <div class="modal-body" data-day-body></div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" type="button" data-close>Close</button>
+      <button class="btn btn-primary" type="button" data-day-add>Add stock expiring this day</button>
+    </div>
+  </dialog>
+
+  <!-- Create / edit account -->
+  <dialog class="modal" id="dlg-user" aria-labelledby="dlg-user-title">
+    <form method="dialog" novalidate>
+      <div class="modal-head">
+        <span class="modal-seal" aria-hidden="true" data-seal="user"></span>
+        <div>
+          <h2 id="dlg-user-title" data-title>Create account</h2>
+          <p data-subtitle>New staff can log in right away.</p>
+        </div>
+        <button class="modal-close" type="button" data-close aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p class="form-alert" data-form-alert hidden></p>
+        <div class="form-grid">
+          <div class="field span-2">
+            <label for="u-name">Full name<span class="req">•</span></label>
+            <input class="input" id="u-name" name="full_name" maxlength="100" required>
+            <p class="field-hint">Shown next to everything this person records.</p>
+            <p class="field-error"></p>
+          </div>
+          <div class="field">
+            <label for="u-username">Username<span class="req">•</span></label>
+            <input class="input" id="u-username" name="username" maxlength="30" autocapitalize="off" spellcheck="false" required>
+            <p class="field-hint">Used to log in. 3–30 letters, numbers, dots or underscores.</p>
+            <p class="field-error"></p>
+          </div>
+          <div class="field">
+            <label for="u-email">Email<span class="req">•</span></label>
+            <input class="input" id="u-email" name="email" type="email" maxlength="120" required>
+            <p class="field-hint">Can also be used to log in and to reset a forgotten password.</p>
+            <p class="field-error"></p>
+          </div>
+          <div class="field">
+            <label for="u-role">Role<span class="req">•</span></label>
+            <select class="select" id="u-role" name="role">
+              <option value="staff">Staff: day-to-day inventory</option>
+              <option value="admin">Admin: everything, plus accounts and history</option>
+            </select>
+            <p class="field-hint">Staff handle daily stock. Admins can also manage accounts, categories and edit the history.</p>
+            <p class="field-error"></p>
+          </div>
+          <div class="field">
+            <label for="u-password" data-password-label>Password<span class="req">•</span></label>
+            <input class="input" id="u-password" name="password" type="password" autocomplete="new-password">
+            <p class="field-hint" data-password-hint>At least 8 characters with letters and numbers.</p>
+            <p class="field-error"></p>
+          </div>
+          <div class="field span-2" data-edit-only hidden>
+            <label class="switch"><input type="checkbox" name="is_active" value="1"> Account can log in</label>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-text danger left" type="button" data-remove hidden>Remove account</button>
+        <button class="btn btn-outline" type="button" data-close>Cancel</button>
+        <button class="btn btn-primary" type="submit" data-submit>Create account</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Add / rename category -->
+  <dialog class="modal narrow" id="dlg-category" aria-labelledby="dlg-category-title">
+    <form method="dialog" novalidate>
+      <div class="modal-head">
+        <span class="modal-seal" aria-hidden="true" data-seal="list"></span>
+        <div><h2 id="dlg-category-title" data-title>Add category</h2></div>
+        <button class="modal-close" type="button" data-close aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p class="form-alert" data-form-alert hidden></p>
+        <div class="field">
+          <label for="c-name">Category name<span class="req">•</span></label>
+          <input class="input" id="c-name" name="name" maxlength="60" placeholder="e.g. Desserts" required>
+          <p class="field-hint">A group for ingredients. It appears in Ingredient tracking and in reports.</p>
+          <p class="field-error"></p>
+        </div>
+        <div class="field" data-field="color">
+          <span class="label" id="c-color-label">Color</span>
+          <div class="swatches" role="radiogroup" aria-labelledby="c-color-label" data-swatches></div>
+          <p class="cat-preview" data-cat-preview></p>
+          <p class="field-hint">A color mark shown next to this category and each of its ingredients on every page, so you can tell the groups apart at a glance. Pick one no other category uses.</p>
+          <p class="field-error"></p>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline" type="button" data-close>Cancel</button>
+        <button class="btn btn-primary" type="submit" data-submit>Save category</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Change own password -->
+  <dialog class="modal narrow" id="dlg-password" aria-labelledby="dlg-password-title">
+    <form method="dialog" novalidate>
+      <div class="modal-head">
+        <span class="modal-seal" aria-hidden="true" data-seal="key"></span>
+        <div><h2 id="dlg-password-title">Change password</h2></div>
+        <button class="modal-close" type="button" data-close aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p class="form-alert" data-form-alert hidden></p>
+        <div class="field">
+          <label for="p-current">Current password</label>
+          <input class="input" id="p-current" name="current_password" type="password" autocomplete="current-password">
+          <p class="field-hint">The password you log in with now.</p>
+          <p class="field-error"></p>
+        </div>
+        <div class="field">
+          <label for="p-new">New password</label>
+          <input class="input" id="p-new" name="password" type="password" autocomplete="new-password">
+          <p class="field-hint">At least 8 characters with letters and numbers.</p>
+          <p class="field-error"></p>
+        </div>
+        <div class="field">
+          <label for="p-confirm">Confirm new password</label>
+          <input class="input" id="p-confirm" name="confirm_password" type="password" autocomplete="new-password">
+          <p class="field-hint">Type the new password again to make sure there is no typo.</p>
+          <p class="field-error"></p>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline" type="button" data-close>Cancel</button>
+        <button class="btn btn-primary" type="submit" data-submit>Change password</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Add / edit supplier -->
+  <dialog class="modal" id="dlg-supplier" aria-labelledby="dlg-supplier-title">
+    <form method="dialog" novalidate>
+      <div class="modal-head">
+        <span class="modal-seal" aria-hidden="true" data-seal="mail"></span>
+        <div>
+          <h2 id="dlg-supplier-title" data-title>Add supplier</h2>
+          <p>Restock emails go to the email address below.</p>
+        </div>
+        <button class="modal-close" type="button" data-close aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p class="form-alert" data-form-alert hidden></p>
+        <div class="form-grid">
+          <div class="field">
+            <label for="sup-name">Supplier name<span class="req">•</span></label>
+            <input class="input" id="sup-name" name="name" maxlength="100" placeholder="e.g. Pacific Seafood Trading" required>
+            <p class="field-hint">The company or store you buy from.</p>
+            <p class="field-error"></p>
+          </div>
+          <div class="field">
+            <label for="sup-contact">Contact person</label>
+            <input class="input" id="sup-contact" name="contact_person" maxlength="100" placeholder="e.g. Ms. Reyes">
+            <p class="field-hint">Optional. The email greets this person by name.</p>
+            <p class="field-error"></p>
+          </div>
+          <div class="field">
+            <label for="sup-email">Email<span class="req">•</span></label>
+            <input class="input" id="sup-email" name="email" type="email" maxlength="120" placeholder="orders@supplier.com" required>
+            <p class="field-hint">Where restock requests are sent.</p>
+            <p class="field-error"></p>
+          </div>
+          <div class="field">
+            <label for="sup-phone">Phone</label>
+            <input class="input" id="sup-phone" name="phone" maxlength="40" placeholder="e.g. 0917 123 4567">
+            <p class="field-hint">Optional, for calling about a delivery.</p>
+            <p class="field-error"></p>
+          </div>
+          <div class="field span-2">
+            <label for="sup-notes">What they supply</label>
+            <input class="input" id="sup-notes" name="notes" maxlength="255" placeholder="e.g. Salmon, tuna, shrimp">
+            <p class="field-hint">Optional. A reminder of which items to order from them.</p>
+            <p class="field-error"></p>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-text danger left" type="button" data-remove hidden>Remove supplier</button>
+        <button class="btn btn-outline" type="button" data-close>Cancel</button>
+        <button class="btn btn-primary" type="submit" data-submit>Save supplier</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- A past restock email -->
+  <dialog class="modal" id="dlg-request" aria-labelledby="dlg-request-title">
+    <div class="modal-head">
+      <span class="modal-seal" aria-hidden="true" data-seal="mail"></span>
+      <div>
+        <h2 id="dlg-request-title" data-title>Restock email</h2>
+        <p data-subtitle></p>
+      </div>
+      <button class="modal-close" type="button" data-close aria-label="Close"></button>
+    </div>
+    <div class="modal-body">
+      <dl class="mail-meta" data-meta></dl>
+      <pre class="mail-body" data-body></pre>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-text danger left" type="button" data-delete-request hidden>Delete</button>
+      <button class="btn btn-outline" type="button" data-reuse>Use these items again</button>
+      <button class="btn btn-primary" type="button" data-close>Close</button>
+    </div>
+  </dialog>
+
+  <!-- Confirm -->
+  <dialog class="modal narrow" id="dlg-reset-code" aria-labelledby="dlg-reset-code-title">
+    <div class="modal-head">
+      <span class="modal-seal" aria-hidden="true" data-seal="key"></span>
+      <div>
+        <h2 id="dlg-reset-code-title" data-title>Reset approved</h2>
+        <p data-subtitle></p>
+      </div>
+      <button class="modal-close" type="button" data-close aria-label="Close"></button>
+    </div>
+    <div class="modal-body">
+      <div class="reset-code" data-code-box>
+        <span class="reset-code-label">One-time code</span>
+        <b class="reset-code-value" data-code></b>
+        <span class="reset-code-until" data-until></span>
+      </div>
+      <p class="reset-code-help" data-code-help></p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" type="button" data-copy-code>Copy code</button>
+      <button class="btn btn-primary" type="button" data-close>Done</button>
+    </div>
+  </dialog>
+
+  <dialog class="modal narrow" id="dlg-confirm" aria-labelledby="dlg-confirm-title">
+    <div class="modal-head">
+      <span class="modal-seal" aria-hidden="true" data-confirm-seal></span>
+      <div><h2 id="dlg-confirm-title" data-confirm-title></h2></div>
+      <button class="modal-close" type="button" data-close aria-label="Close"></button>
+    </div>
+    <div class="modal-body">
+      <p data-confirm-message></p>
+      <label class="switch" data-confirm-option hidden><input type="checkbox"> <span data-confirm-option-label></span></label>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" type="button" data-close autofocus>Cancel</button>
+      <button class="btn btn-primary" type="button" data-confirm-ok>Confirm</button>
+    </div>
+  </dialog>
+
+</body>
+</html>
